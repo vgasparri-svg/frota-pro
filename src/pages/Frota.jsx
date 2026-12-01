@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { toast } from '../lib/toast'
 import { ir } from '../lib/rota'
+import { useAoVivo } from '../lib/aoVivo'
 import { alertaRevisao, brl, fdata, fmtPlaca, inicioPeriodo, kmf, msgErro, normPlaca, placaValida, soma } from '../lib/util'
 import { Modal, Placa } from '../components/ui'
 import VeiculoForm from '../components/VeiculoForm'
@@ -26,6 +27,10 @@ export default function Frota({ ctx }) {
   }, [ctx.empresa.id])
 
   useEffect(() => { carregar() }, [carregar])
+  useAoVivo('empresa-' + ctx.empresa.id, [
+    { tabela: 'veiculos', filtro: `empresa_id=eq.${ctx.empresa.id}` },
+    { tabela: 'lancamentos', filtro: `empresa_id=eq.${ctx.empresa.id}` },
+  ], carregar)
 
   const lista = useMemo(() => (veiculos || []).filter((v) => !q || v.placa.includes(q)), [veiculos, q])
   const alertas = useMemo(() => (veiculos || []).filter((v) => alertaRevisao(v, manut)).length, [veiculos, manut])

@@ -218,3 +218,10 @@ create policy frota_comprov_del on storage.objects for delete to authenticated
 grant select, insert, update, delete on all tables in schema frota to authenticated;
 grant all on all tables in schema frota to service_role;
 grant execute on function frota.eh_membro(uuid), frota.eh_dono(uuid), frota.veiculo_visivel(uuid) to authenticated;
+
+-- ============ TEMPO REAL (o painel atualiza sozinho quando alguém lança) ============
+-- As regras de acesso (RLS) também valem para o tempo real.
+do $$ begin
+  begin alter publication supabase_realtime add table frota.veiculos; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table frota.lancamentos; exception when duplicate_object then null; end;
+end $$;

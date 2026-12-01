@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, BUCKET } from './supabase'
 import { msgErro } from './util'
 import { toast } from './toast'
+import { useAoVivo } from './aoVivo'
 
 // Carrega um caminhão, todos os lançamentos dele e links temporários das fotos
 export function useCaminhao(id, empresaId) {
@@ -27,6 +28,10 @@ export function useCaminhao(id, empresaId) {
   }, [id, empresaId])
 
   useEffect(() => { carregar() }, [carregar])
+  useAoVivo('veiculo-' + id, [
+    { tabela: 'veiculos', filtro: `id=eq.${id}` },
+    { tabela: 'lancamentos', filtro: `veiculo_id=eq.${id}` },
+  ], carregar)
 
   return { ...estado, recarregar: carregar }
 }
