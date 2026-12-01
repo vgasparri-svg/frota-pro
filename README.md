@@ -7,6 +7,7 @@ React + Vite + Supabase, deploy na Vercel. Multi-empresa desde o início.
 
 - **Busca pela placa** (Mercosul ABC1D23 ou antiga ABC-1234) e cadastro de caminhões.
 - **Lançamentos** de manutenção e despesa com categoria, valor, data, km, local e **foto do comprovante** (câmera do celular).
+- **Descrição por áudio**: botão grande "Gravar áudio" (até 2 min) salvo junto com o lançamento, e botão "Falar a descrição" que transforma a fala em texto onde o celular suporta. O microfone só funciona em HTTPS (Vercel) ou em `localhost`.
 - **Leitura do comprovante com IA**: a foto vira valor, data, local e categoria preenchidos (Edge Function + Claude).
 - **Relatório por caminhão** por período (mês, 3 meses, ano, tudo), com **PDF** incluindo as fotos e resumo em texto para WhatsApp.
 - **Alerta de revisão**: na manutenção, informe "próxima revisão em km"; o caminhão fica marcado faltando 2.000 km ou quando vence.
@@ -30,7 +31,8 @@ As regras ficam no banco (RLS do Supabase), não só na tela.
 ### 1. Supabase
 1. Crie um projeto novo em supabase.com (separado do ImóvelPRO).
 2. **SQL Editor** → cole e rode todo o `supabase/schema.sql`. Ele cria tabelas, regras de acesso, funções de onboarding e o bucket `comprovantes`.
-3. **Authentication → Providers → Email**: deixe ligado. Para testar rápido, desligue "Confirm email"; em produção, mantenha ligado e configure a URL do site em **Authentication → URL Configuration**.
+3. Se você já tinha rodado o schema antes do recurso de áudio, rode também `supabase/migrations/002_audio.sql`.
+4. **Authentication → Providers → Email**: deixe ligado. Para testar rápido, desligue "Confirm email"; em produção, mantenha ligado e configure a URL do site em **Authentication → URL Configuration**.
 
 ### 2. Leitura de comprovante com IA (opcional)
 Com a [Supabase CLI](https://supabase.com/docs/guides/cli):

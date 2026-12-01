@@ -3,8 +3,9 @@ import { supabase } from '../lib/supabase'
 import { toast } from '../lib/toast'
 import { CATS, blobParaBase64, hoje, msgErro, num, reduzirImagem } from '../lib/util'
 import { BotaoExcluir } from './ui'
+import Gravador, { useDitado } from './Gravador'
 
-export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, onSalvo }) {
+export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, audioUrl, onSalvo }) {
   const l = lancamento || {}
   const [tipo, setTipo] = useState(l.tipo || 'despesa')
   const [categoria, setCategoria] = useState(l.categoria || CATS[l.tipo || 'despesa'][0])
@@ -16,10 +17,14 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, onSa
   const [proxKm, setProxKm] = useState(l.prox_km || '')
   const [foto, setFoto] = useState(null) // { blob, url } nova foto
   const [removerFoto, setRemoverFoto] = useState(false)
+  const [audio, setAudio] = useState(null) // { blob, url, ext, tipo } novo áudio
+  const [removerAudio, setRemoverAudio] = useState(false)
+  const ditado = useDitado((t) => setDescricao((d) => (d ? d.replace(/\s*$/, ' ') : '') + t))
   const [lendo, setLendo] = useState(false)
   const [ocupado, setOcupado] = useState(false)
 
   useEffect(() => () => foto?.url && URL.revokeObjectURL(foto.url), [foto])
+  useEffect(() => () => audio?.url && URL.revokeObjectURL(audio.url), [audio])
 
   const mudarTipo = (t) => {
     setTipo(t)
@@ -79,6 +84,16 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, onSa
       } else if (removerFoto) {
         foto_path = null
       }
+      let audio_path = l.audio_path || null
+      const audioAntigo = audio_path
+      if (audio) {
+        const path = `${ctx.empresa.id}/${crypto.randomUUID()}.${audio.ext}`
+        const up = await supabase.storage.from('comprovantes').upload(path, audio.blob, { contentType: audio.tipo })
+        if (up.error) throw up.error
+        audio_path = path
+      } else if (removerAudio) {
+        audio_path = null
+      }
       const corpo = {
         veiculo_id: veiculo.id,
         tipo,
@@ -90,12 +105,14 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, onSa
         descricao: descricao.trim() || null,
         prox_km: tipo === 'manutencao' && num(proxKm) > 0 ? Math.round(num(proxKm)) : null,
         foto_path,
+        audio_path,
       }
       const { error } = l.id
         ? await supabase.from('lancamentos').update(corpo).eq('id', l.id)
         : await supabase.from('lancamentos').insert(corpo)
       if (error) throw error
-      if (antigo && antigo !== foto_path) await supabase.storage.from('comprovantes').remove([antigo])
+      const lixo = [antigo !== foto_path && antigo, audioAntigo !== audio_path && audioAntigo].filter(Boolean)
+      if (lixo.length) await supabase.storage.from('comprovantes').remove(lixo)
       toast('Lançamento salvo')
       onSalvo()
     } catch (er) {
@@ -107,12 +124,14 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, onSa
   async function excluir() {
     const { error } = await supabase.from('lancamentos').delete().eq('id', l.id)
     if (error) { toast(msgErro(error)); return }
-    if (l.foto_path) await supabase.storage.from('comprovantes').remove([l.foto_path])
+    const arquivos = [l.foto_path, l.audio_path].filter(Boolean)
+    if (arquivos.length) await supabase.storage.from('comprovantes').remove(arquivos)
     toast('Lançamento excluído')
     onSalvo()
   }
 
   const preview = foto?.url || (!removerFoto && fotoUrl) || ''
+  const ouvir = audio?.url || (!removerAudio && audioUrl) || ''
 
   return (
     <form className="fgrid" onSubmit={salvar}>
@@ -147,7 +166,28 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, onSa
         <label>Km no momento<input id="lKm" inputMode="numeric" value={km} onChange={(e) => setKm(e.target.value)} placeholder={veiculo.km ? String(veiculo.km) : 'Hodômetro'} /></label>
       </div>
       <label>Oficina / fornecedor / local<input id="lForn" value={fornecedor} onChange={(e) => setFornecedor(e.target.value)} placeholder="Ex.: Posto Graal BR-116" /></label>
-      <label>Descrição<textarea id="lDesc" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="O que foi feito ou comprado" /></label>
+      <div className="audio">
+        <div className="strong small">Descrição por áudio</div>
+        {ouvir ? (
+          <div className="fbar">
+            <audio controls src={ouvir} preload="metadata" />
+            <button type="button" className="btn sm" onClick={() => { setAudio(null); setRemoverAudio(true) }}>Apagar áudio</button>
+          </div>
+        ) : (
+          <>
+            <Gravador onPronto={(a) => { setAudio(a); setRemoverAudio(false) }} />
+            <span className="small mut">Toque, fale o que foi feito ou comprado e toque de novo para parar.</span>
+          </>
+        )}
+      </div>
+      <label>Descrição (texto, opcional)
+        <textarea id="lDesc" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="O que foi feito ou comprado" />
+      </label>
+      {ditado.disponivel && (
+        <button type="button" className={'btn sm' + (ditado.ouvindo ? ' danger' : '')} style={{ justifySelf: 'start' }} onClick={ditado.alternar}>
+          {ditado.ouvindo ? 'Parar de ouvir' : 'Falar a descrição (vira texto)'}
+        </button>
+      )}
       {tipo === 'manutencao' && (
         <label>Próxima revisão em (km)<input id="lProx" inputMode="numeric" value={proxKm} onChange={(e) => setProxKm(e.target.value)} placeholder="Ex.: 260000" /></label>
       )}

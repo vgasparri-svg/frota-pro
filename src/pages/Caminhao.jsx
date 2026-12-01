@@ -77,6 +77,9 @@ export default function Caminhao({ id, ctx }) {
                         <div className="strong"><span className={'tag' + (l.tipo === 'manutencao' ? ' m' : '')}>{l.tipo === 'manutencao' ? 'Manut.' : 'Desp.'}</span>{l.categoria}</div>
                         <div className="small mut">{fdata(l.data)}{l.fornecedor ? ` · ${l.fornecedor}` : ''}{l.km ? ` · ${kmf(l.km)}` : ''}{ctx.ehDono && nomes[l.criado_por] ? ` · por ${nomes[l.criado_por]}` : ''}</div>
                         {l.descricao && <div className="small">{l.descricao}</div>}
+                        {l.audio_path && fotos[l.audio_path] && (
+                          <audio className="mini" controls preload="none" src={fotos[l.audio_path]} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} />
+                        )}
                       </div>
                       <div className="money r">{brl(l.valor)}</div>
                     </li>
@@ -96,6 +99,7 @@ export default function Caminhao({ id, ctx }) {
           veiculo={veiculo}
           lancamento={form && form !== 'novo' ? form : null}
           fotoUrl={form && form !== 'novo' && form.foto_path ? fotos[form.foto_path] : ''}
+          audioUrl={form && form !== 'novo' && form.audio_path ? fotos[form.audio_path] : ''}
           onSalvo={() => { setForm(null); recarregar() }}
         />
       </Modal>

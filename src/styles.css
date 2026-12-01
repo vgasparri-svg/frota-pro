@@ -163,6 +163,15 @@ dialog::backdrop { background: #0b132299; }
 .seg input:focus-visible + span { outline: 3px solid #ffb703; outline-offset: -3px; }
 .foto { border: 2px dashed var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
 .foto img { max-height: 240px; width: 100%; object-fit: contain; border-radius: 8px; background: var(--soft); }
+.audio { border: 2px dashed var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+.audio audio { width: 100%; max-width: 340px; }
+audio.mini { display: block; width: 100%; max-width: 280px; height: 36px; margin-top: 6px; }
+.btn.rec { min-height: 56px; font-size: 18px; background: var(--soft); border-color: var(--line); justify-self: start; }
+.btn.rec.on { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.rec .mic { width: 14px; height: 20px; border-radius: 7px; background: var(--red); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--red); margin-right: 6px; }
+.btn.rec .dot { width: 14px; height: 14px; border-radius: 3px; background: #fff; margin-right: 4px; animation: pulsa 1s infinite; }
+@keyframes pulsa { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .btn.rec .dot { animation: none; } }
 .fbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
 
 .login .card-form { max-width: 560px; margin: 0 auto; padding: 24px max(5vw, 16px) 48px; }

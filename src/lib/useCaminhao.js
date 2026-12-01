@@ -15,7 +15,7 @@ export function useCaminhao(id, empresaId) {
     ])
     if (v.error || l.error) toast(msgErro(v.error || l.error))
     const lancamentos = l.data || []
-    const paths = lancamentos.map((x) => x.foto_path).filter(Boolean)
+    const paths = lancamentos.flatMap((x) => [x.foto_path, x.audio_path]).filter(Boolean)
     const fotos = {}
     if (paths.length) {
       const { data } = await supabase.storage.from('comprovantes').createSignedUrls(paths, 60 * 60)

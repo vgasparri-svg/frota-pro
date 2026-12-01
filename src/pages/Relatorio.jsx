@@ -88,7 +88,7 @@ export default function Relatorio({ id, ctx }) {
       autoTable(doc, {
         startY: doc.lastAutoTable.finalY + 8,
         head: [['Data', 'Tipo', 'Categoria', 'Local / descrição', 'Km', 'Valor']],
-        body: ls.map((l) => [fdata(l.data), l.tipo === 'manutencao' ? 'Manut.' : 'Desp.', l.categoria, [l.fornecedor, l.descricao].filter(Boolean).join(' — '), l.km ? l.km.toLocaleString('pt-BR') : '', brl(l.valor)]),
+        body: ls.map((l) => [fdata(l.data), l.tipo === 'manutencao' ? 'Manut.' : 'Desp.', l.categoria, [l.fornecedor, l.descricao, l.audio_path && '(tem áudio no app)'].filter(Boolean).join(' — '), l.km ? l.km.toLocaleString('pt-BR') : '', brl(l.valor)]),
         foot: [['', '', '', 'Total', '', brl(total)]],
         headStyles: { fillColor: azul },
         footStyles: { fillColor: [240, 242, 246], textColor: 20 },
@@ -164,7 +164,7 @@ export default function Relatorio({ id, ctx }) {
             <thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Local / descrição</th><th className="n">Km</th><th className="n">Valor</th></tr></thead>
             <tbody>
               {ls.map((l) => (
-                <tr key={l.id}><td className="nw">{fdata(l.data)}</td><td>{l.tipo === 'manutencao' ? 'Manut.' : 'Desp.'}</td><td>{l.categoria}</td><td>{[l.fornecedor, l.descricao].filter(Boolean).join(' — ')}</td><td className="n">{l.km ? l.km.toLocaleString('pt-BR') : ''}</td><td className="n">{brl(l.valor)}</td></tr>
+                <tr key={l.id}><td className="nw">{fdata(l.data)}</td><td>{l.tipo === 'manutencao' ? 'Manut.' : 'Desp.'}</td><td>{l.categoria}</td><td>{[l.fornecedor, l.descricao].filter(Boolean).join(' — ')}{l.audio_path && fotos[l.audio_path] && <audio className="mini" controls preload="none" src={fotos[l.audio_path]} />}</td><td className="n">{l.km ? l.km.toLocaleString('pt-BR') : ''}</td><td className="n">{brl(l.valor)}</td></tr>
               ))}
             </tbody>
             <tfoot><tr><td colSpan={5}>Total</td><td className="n">{brl(total)}</td></tr></tfoot>

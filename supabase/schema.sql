@@ -49,6 +49,7 @@ create table if not exists public.lancamentos (
   descricao   text,
   prox_km     int check (prox_km >= 0),   -- km da próxima revisão (só manutenção)
   foto_path   text,                       -- caminho no bucket 'comprovantes'
+  audio_path  text,                       -- áudio com a descrição falada (mesmo bucket)
   criado_por  uuid references auth.users(id) on delete set null default auth.uid(),
   criado_em   timestamptz not null default now()
 );

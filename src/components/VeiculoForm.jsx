@@ -37,10 +37,10 @@ export default function VeiculoForm({ ctx, veiculo, placaInicial, onSalvo, onExc
   }
 
   async function excluir() {
-    const { data: fotos } = await supabase.from('lancamentos').select('foto_path').eq('veiculo_id', veiculo.id).not('foto_path', 'is', null)
+    const { data: fotos } = await supabase.from('lancamentos').select('foto_path, audio_path').eq('veiculo_id', veiculo.id)
     const { error } = await supabase.from('veiculos').delete().eq('id', veiculo.id)
     if (error) { toast(msgErro(error)); return }
-    const paths = (fotos || []).map((f) => f.foto_path)
+    const paths = (fotos || []).flatMap((f) => [f.foto_path, f.audio_path]).filter(Boolean)
     if (paths.length) await supabase.storage.from('comprovantes').remove(paths)
     toast('Caminhão excluído')
     onExcluido()
