@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, BUCKET } from '../lib/supabase'
 import { toast } from '../lib/toast'
 import { CATS, blobParaBase64, hoje, msgErro, num, reduzirImagem } from '../lib/util'
 import { BotaoExcluir } from './ui'
@@ -49,7 +49,7 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, audi
     setLendo(true)
     try {
       const image = await blobParaBase64(foto.blob)
-      const { data: r, error } = await supabase.functions.invoke('ler-comprovante', { body: { image, mediaType: 'image/jpeg' } })
+      const { data: r, error } = await supabase.functions.invoke('frota-ler-comprovante', { body: { image, mediaType: 'image/jpeg' } })
       if (error) throw error
       if (r.valor) setValor(Number(r.valor).toFixed(2).replace('.', ','))
       if (r.data) setData(r.data)
@@ -78,7 +78,7 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, audi
       const antigo = foto_path
       if (foto) {
         const path = `${ctx.empresa.id}/${crypto.randomUUID()}.jpg`
-        const up = await supabase.storage.from('comprovantes').upload(path, foto.blob, { contentType: 'image/jpeg' })
+        const up = await supabase.storage.from(BUCKET).upload(path, foto.blob, { contentType: 'image/jpeg' })
         if (up.error) throw up.error
         foto_path = path
       } else if (removerFoto) {
@@ -88,7 +88,7 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, audi
       const audioAntigo = audio_path
       if (audio) {
         const path = `${ctx.empresa.id}/${crypto.randomUUID()}.${audio.ext}`
-        const up = await supabase.storage.from('comprovantes').upload(path, audio.blob, { contentType: audio.tipo })
+        const up = await supabase.storage.from(BUCKET).upload(path, audio.blob, { contentType: audio.tipo })
         if (up.error) throw up.error
         audio_path = path
       } else if (removerAudio) {
@@ -112,7 +112,7 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, audi
         : await supabase.from('lancamentos').insert(corpo)
       if (error) throw error
       const lixo = [antigo !== foto_path && antigo, audioAntigo !== audio_path && audioAntigo].filter(Boolean)
-      if (lixo.length) await supabase.storage.from('comprovantes').remove(lixo)
+      if (lixo.length) await supabase.storage.from(BUCKET).remove(lixo)
       toast('Lançamento salvo')
       onSalvo()
     } catch (er) {
@@ -125,7 +125,7 @@ export default function LancamentoForm({ ctx, veiculo, lancamento, fotoUrl, audi
     const { error } = await supabase.from('lancamentos').delete().eq('id', l.id)
     if (error) { toast(msgErro(error)); return }
     const arquivos = [l.foto_path, l.audio_path].filter(Boolean)
-    if (arquivos.length) await supabase.storage.from('comprovantes').remove(arquivos)
+    if (arquivos.length) await supabase.storage.from(BUCKET).remove(arquivos)
     toast('Lançamento excluído')
     onSalvo()
   }

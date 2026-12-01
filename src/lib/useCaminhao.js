@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import { supabase, BUCKET } from './supabase'
 import { msgErro } from './util'
 import { toast } from './toast'
 
@@ -18,7 +18,7 @@ export function useCaminhao(id, empresaId) {
     const paths = lancamentos.flatMap((x) => [x.foto_path, x.audio_path]).filter(Boolean)
     const fotos = {}
     if (paths.length) {
-      const { data } = await supabase.storage.from('comprovantes').createSignedUrls(paths, 60 * 60)
+      const { data } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60 * 60)
       for (const s of data || []) if (s.signedUrl) fotos[s.path] = s.signedUrl
     }
     const nomes = {}

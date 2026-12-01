@@ -1,5 +1,5 @@
 // Edge Function: lê a foto de um comprovante e devolve os campos do lançamento.
-// Deploy:  supabase functions deploy ler-comprovante
+// Deploy:  supabase functions deploy frota-ler-comprovante
 // Segredo: supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 // Só aceita usuários logados (o JWT do Supabase é verificado por padrão).
 

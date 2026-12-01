@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, BUCKET } from '../lib/supabase'
 import { toast } from '../lib/toast'
 import { fmtPlaca, msgErro, normPlaca, num, placaValida } from '../lib/util'
 import { BotaoExcluir } from './ui'
@@ -41,7 +41,7 @@ export default function VeiculoForm({ ctx, veiculo, placaInicial, onSalvo, onExc
     const { error } = await supabase.from('veiculos').delete().eq('id', veiculo.id)
     if (error) { toast(msgErro(error)); return }
     const paths = (fotos || []).flatMap((f) => [f.foto_path, f.audio_path]).filter(Boolean)
-    if (paths.length) await supabase.storage.from('comprovantes').remove(paths)
+    if (paths.length) await supabase.storage.from(BUCKET).remove(paths)
     toast('Caminhão excluído')
     onExcluido()
   }

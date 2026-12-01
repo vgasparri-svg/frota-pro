@@ -29,10 +29,14 @@ As regras ficam no banco (RLS do Supabase), não só na tela.
 ## Como subir (≈15 minutos)
 
 ### 1. Supabase
-1. Crie um projeto novo em supabase.com (separado do ImóvelPRO).
-2. **SQL Editor** → cole e rode todo o `supabase/schema.sql`. Ele cria tabelas, regras de acesso, funções de onboarding e o bucket `comprovantes`.
-3. Se você já tinha rodado o schema antes do recurso de áudio, rode também `supabase/migrations/002_audio.sql`.
-4. **Authentication → Providers → Email**: deixe ligado. Para testar rápido, desligue "Confirm email"; em produção, mantenha ligado e configure a URL do site em **Authentication → URL Configuration**.
+O FrotaPRO fica isolado no schema `frota` e no bucket `frota-comprovantes`, então pode rodar num projeto novo **ou dentro de um projeto que já tem outro app** (como o imovelpro-saas) sem encostar nas tabelas dele.
+
+1. **SQL Editor** → cole e rode todo o `supabase/schema.sql`.
+2. **Settings → API → Exposed schemas** (ou Data API → Settings): adicione `frota` à lista e salve. Sem isso o app dá erro de "schema" ao carregar.
+3. **Authentication → Providers → Email**: para testar rápido, desligue "Confirm email".
+4. **Authentication → URL Configuration → Redirect URLs**: adicione `http://localhost:5173` e, depois, a URL da Vercel do FrotaPRO. Se o projeto é compartilhado, **não troque o Site URL** do outro app.
+
+Observação: num projeto compartilhado os usuários de login (auth) são os mesmos para os dois apps. Quem não for membro de uma empresa do FrotaPRO só vê a tela de boas-vindas, sem acesso a nada.
 
 ### 2. Leitura de comprovante com IA (opcional)
 Com a [Supabase CLI](https://supabase.com/docs/guides/cli):
@@ -40,7 +44,7 @@ Com a [Supabase CLI](https://supabase.com/docs/guides/cli):
 supabase login
 supabase link --project-ref SEU_PROJECT_REF
 supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
-supabase functions deploy ler-comprovante
+supabase functions deploy frota-ler-comprovante
 ```
 Sem isso o app funciona normalmente; só o botão "Ler comprovante com IA" mostra erro.
 Custo: cada leitura usa o Claude Haiku, poucos centavos por foto.
@@ -68,7 +72,7 @@ npm run dev
 ## Estrutura
 ```
 supabase/schema.sql                       tabelas, RLS, RPCs, storage
-supabase/functions/ler-comprovante/       Edge Function de leitura com IA
+supabase/functions/frota-ler-comprovante/ Edge Function de leitura com IA
 src/App.jsx                               sessão, empresa ativa, rotas (#/…)
 src/pages/  Login, Onboarding, Frota, Caminhao, Relatorio, Equipe
 src/components/  LancamentoForm, VeiculoForm, ui (Placa, Modal…)
